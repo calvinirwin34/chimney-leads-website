@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naperville Area Roofer Lead Finder – Chimney Flashings</title>
+  <title>Naperville Area Roofer &amp; Builder Lead Finder – Chimney Flashings</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -126,8 +126,12 @@
     }
     .badge-unlimited { background: #fef2f2; color: #dc2626; }
     .badge-limited   { background: #fffbeb; color: #d97706; }
+    .badge-builder   { background: #eff6ff; color: #2563eb; }
     .badge-contacted { background: #f5f3ff; color: #7c3aed; }
     .badge-responded { background: #fefce8; color: #b45309; }
+
+    .type-toggle { display: flex; gap: 14px; }
+    .type-toggle label { font-size: 0.75rem; color: #334155; cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 500; }
 
     .dc-actions { display: flex; gap: 5px; flex-wrap: wrap; }
     .btn-sm {
@@ -240,7 +244,7 @@
 <header>
   <div class="logo">🔧</div>
   <div>
-    <h1>Naperville Area Roofer Lead Finder</h1>
+    <h1>Naperville Area Roofer &amp; Builder Lead Finder</h1>
     <p>Custom Chimney Flashings &amp; Metalwork &nbsp;·&nbsp; Naperville &nbsp;·&nbsp; Aurora &nbsp;·&nbsp; Downers Grove &nbsp;·&nbsp; Joliet &amp; surrounding suburbs</p>
   </div>
 </header>
@@ -265,13 +269,17 @@
       <select id="cityFilter" onchange="applyFilters()">
         <option value="">All cities</option>
       </select>
-      <p class="priority-note">🔴 <b>Unlimited</b> license = can roof any building — best prospects for specialty work. &nbsp;🟡 <b>Limited</b> = residential/smaller scope.</p>
+      <div class="type-toggle">
+        <label><input type="checkbox" id="chkShowRoofers"  checked onchange="applyFilters()"> 🔴🟡 Roofers</label>
+        <label><input type="checkbox" id="chkShowBuilders" checked onchange="applyFilters()"> 🔵 Builders</label>
+      </div>
+      <p class="priority-note">🔴 <b>Unlimited</b> roofer = broadest scope. &nbsp;🟡 <b>Limited</b> = residential. &nbsp;🔵 <b>Builder</b> = executive home builder.</p>
     </div>
 
     <!-- Stats -->
     <div class="stats-bar" id="statsBar" style="display:none">
-      <div class="stat-card"><div class="stat-num" id="statTotal">–</div><div class="stat-lbl">Roofers</div></div>
-      <div class="stat-card"><div class="stat-num" id="statHigh">–</div><div class="stat-lbl">Unlimited</div></div>
+      <div class="stat-card"><div class="stat-num" id="statRoofers">–</div><div class="stat-lbl">Roofers</div></div>
+      <div class="stat-card"><div class="stat-num" id="statBuilders">–</div><div class="stat-lbl">Builders</div></div>
       <div class="stat-card"><div class="stat-num" id="statContacted">–</div><div class="stat-lbl">Contacted</div></div>
       <div class="stat-card"><div class="stat-num" id="statResponded">–</div><div class="stat-lbl">Responded</div></div>
     </div>
@@ -280,6 +288,7 @@
     <div class="legend" id="legendBar" style="display:none">
       <span><span class="dot" style="background:#dc2626"></span>Unlimited</span>
       <span><span class="dot" style="background:#d97706"></span>Limited</span>
+      <span><span class="dot" style="background:#2563eb"></span>Builder</span>
       <span><span class="dot" style="background:#7c3aed"></span>Contacted</span>
       <span><span class="dot" style="background:#b45309"></span>Responded</span>
     </div>
@@ -377,6 +386,25 @@ const ZIPPO_URL = 'https://api.zippopotam.us/us/';
 const NAP_CENTER = [41.7508, -88.1535];
 const TARGET_COUNTIES = ['DUPAGE','WILL','KANE','KENDALL'];
 
+/* Curated list of executive/custom home builders in the Naperville area */
+const STATIC_BUILDERS = [
+  { name: "DJK Custom Homes",              city: "Naperville",    zip: "60540" },
+  { name: "Oak Hill Builders",             city: "Naperville",    zip: "60565" },
+  { name: "Overstreet Builders",           city: "Wheaton",       zip: "60187" },
+  { name: "Shamrock Custom Builders",      city: "Naperville",    zip: "60563" },
+  { name: "SG Home Builders",             city: "Downers Grove", zip: "60515" },
+  { name: "Michael Bennett Homes",         city: "Naperville",    zip: "60540" },
+  { name: "HJH Homes",                     city: "Naperville",    zip: "60564" },
+  { name: "Fischer Building & Remodeling", city: "Naperville",    zip: "60564" },
+  { name: "Toll Brothers",                 city: "Naperville",    zip: "60563" },
+  { name: "Pulte Homes",                   city: "Naperville",    zip: "60540" },
+  { name: "William Ryan Homes",            city: "Aurora",        zip: "60504" },
+  { name: "Lennar",                        city: "Plainfield",    zip: "60544" },
+  { name: "K. Hovnanian Homes",            city: "Aurora",        zip: "60502" },
+  { name: "Gallagher & Henry",             city: "Orland Park",   zip: "60462" },
+  { name: "Cambridge Homes",               city: "Lisle",         zip: "60532" },
+];
+
 /* ─────────────────────────────────────────────────────
    State
 ───────────────────────────────────────────────────── */
@@ -411,6 +439,7 @@ const mkIcon = (color, size) => L.divIcon({
 const ICONS = {
   high:      mkIcon('#dc2626', 16),
   medium:    mkIcon('#d97706', 13),
+  builder:   mkIcon('#2563eb', 14),
   contacted: mkIcon('#7c3aed', 13),
   responded: mkIcon('#b45309', 15),
 };
@@ -421,6 +450,7 @@ const ICONS = {
    medium = LIMITED license
 ───────────────────────────────────────────────────── */
 function getPriority(d) {
+  if (d.type === 'builder') return 'builder';
   return d.specialty_qualifier === 'UNLIMITED' ? 'high' : 'medium';
 }
 
@@ -488,6 +518,21 @@ async function loadAll() {
       d.responded = responded.has(d.id);
     });
 
+    /* Merge static builders into raw list before geocoding */
+    STATIC_BUILDERS.forEach((b, i) => {
+      raw.push({
+        id: `builder-${i}`,
+        name: b.name, city: b.city, zip: b.zip,
+        county: null, specialty_qualifier: null,
+        license_number: null, expiration_date: null,
+        ever_disciplined: 'N', type: 'builder',
+        lat: null, lon: null,
+        priority: 'builder',
+        contacted: contacted.has(`builder-${i}`),
+        responded: responded.has(`builder-${i}`),
+      });
+    });
+
     /* Geocode unique ZIPs progressively */
     const uniqueZips = [...new Set(raw.map(d => d.zip).filter(Boolean))];
     for (let i = 0; i < uniqueZips.length; i++) {
@@ -540,6 +585,8 @@ function applyFilters() {
   const q            = (document.getElementById('searchInput').value || '').toLowerCase();
   const cityVal      = (document.getElementById('cityFilter').value || '').toLowerCase();
   const sortBy       = document.getElementById('sortSelect')?.value || 'priority';
+  const showRoofers   = document.getElementById('chkShowRoofers')?.checked ?? true;
+  const showBuilders  = document.getElementById('chkShowBuilders')?.checked ?? true;
   const unlimitedOnly = document.getElementById('chkUnlimited')?.checked;
   const hideContacted = document.getElementById('chkHideContacted')?.checked;
   const respondedOnly = document.getElementById('chkResponded')?.checked;
@@ -549,10 +596,12 @@ function applyFilters() {
     const city = (d.city || '').toLowerCase();
     if (q && !name.includes(q) && !city.includes(q)) return false;
     if (cityVal && city !== cityVal) return false;
+    if (d.type === 'builder' && !showBuilders) return false;
+    if (d.type !== 'builder' && !showRoofers)  return false;
     return true;
   });
 
-  const sortPri = { responded: 0, high: 1, contacted: 2, medium: 3 };
+  const sortPri = { responded: 0, high: 1, builder: 2, contacted: 3, medium: 4 };
   filtered.sort((a, b) => {
     if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
     if (sortBy === 'city') return (a.city || '').localeCompare(b.city || '');
@@ -588,10 +637,11 @@ function renderMarkers(list) {
 }
 
 function buildPopup(d) {
-  const name = d.name ? titleCase(d.name) : 'Unknown';
-  const loc  = [d.city ? titleCase(d.city) : null, d.zip].filter(Boolean).join(', ');
-  const qual = d.specialty_qualifier || 'LIMITED';
-  return `<b>${name}</b><br>${loc}<br><span style="color:${qual==='UNLIMITED'?'#dc2626':'#d97706'}">${qual}</span><br><br>
+  const name  = d.name ? titleCase(d.name) : 'Unknown';
+  const loc   = [d.city ? titleCase(d.city) : null, d.zip].filter(Boolean).join(', ');
+  const qual  = d.type === 'builder' ? 'Builder' : (d.specialty_qualifier || 'LIMITED');
+  const color = d.type === 'builder' ? '#2563eb' : (qual === 'UNLIMITED' ? '#dc2626' : '#d97706');
+  return `<b>${name}</b><br>${loc}<br><span style="color:${color}">${qual}</span><br><br>
     <button onclick="openEmail('${d.id}')" style="margin-right:4px;padding:3px 8px;background:#1e293b;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.72rem">Email</button>
     <button onclick="markContacted('${d.id}')" style="padding:3px 8px;background:#7c3aed;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.72rem">${d.contacted?'Unmark':'Contacted'}</button>`;
 }
@@ -604,15 +654,16 @@ function renderList(list) {
     setList('<div class="empty-state">No companies match the current filters.</div>');
     return;
   }
-  const colors = { high: '#dc2626', medium: '#d97706', contacted: '#7c3aed', responded: '#b45309' };
+  const colors = { high: '#dc2626', medium: '#d97706', builder: '#2563eb', contacted: '#7c3aed', responded: '#b45309' };
   setList(list.map(d => {
     const status      = getStatus(d);
     const dotColor    = colors[status] || colors.medium;
     const displayName = d.name ? titleCase(d.name) : '<em style="color:#94a3b8">Unknown</em>';
     const meta        = [d.city ? titleCase(d.city) : null, d.zip].filter(Boolean).join(', ');
-    const qual        = d.specialty_qualifier || 'LIMITED';
 
-    let badges = `<span class="badge badge-${qual.toLowerCase()}">${qual}</span>`;
+    let badges = d.type === 'builder'
+      ? `<span class="badge badge-builder">Builder</span>`
+      : `<span class="badge badge-${(d.specialty_qualifier||'limited').toLowerCase()}">${d.specialty_qualifier||'LIMITED'}</span>`;
     if (d.responded) badges += `<span class="badge badge-responded">Responded</span>`;
     else if (d.contacted) badges += `<span class="badge badge-contacted">Contacted</span>`;
 
@@ -646,8 +697,8 @@ function setList(html) { document.getElementById('facilityList').innerHTML = htm
    Stats
 ───────────────────────────────────────────────────── */
 function updateStats() {
-  document.getElementById('statTotal').textContent     = filtered.length;
-  document.getElementById('statHigh').textContent      = filtered.filter(d => d.priority === 'high' && !d.contacted && !d.responded).length;
+  document.getElementById('statRoofers').textContent   = filtered.filter(d => d.type !== 'builder').length;
+  document.getElementById('statBuilders').textContent  = filtered.filter(d => d.type === 'builder').length;
   document.getElementById('statContacted').textContent = allPrograms.filter(d => d.contacted && !d.responded).length;
   document.getElementById('statResponded').textContent = allPrograms.filter(d => d.responded).length;
 }
@@ -792,6 +843,31 @@ function sqCopyHtmlAndNext() {
 function buildEmailBody(d, s) {
   const coName = d.name ? titleCase(d.name) : 'your team';
   const city   = d.city ? titleCase(d.city) : 'the area';
+
+  if (d.type === 'builder') {
+    return `Hi ${coName} Team,
+
+My name is ${s.name} from ${s.company} — we're a local metalworking shop specializing in custom chimney flashings and architectural metalwork for high-end custom homes throughout the Chicagoland area.
+
+I came across ${coName} and thought there might be a great fit. On a high-end custom home, the details matter — and a well-crafted chimney flashing is the difference between a flawless exterior and a costly callback down the road. We work closely with builders who take quality seriously, fabricating custom flashings that match the level of craftsmanship your clients expect.
+
+What we offer:
+  • Custom chimney flashings fabricated to your exact specs
+  • Premium metals: copper, lead-coated copper, stainless steel, and more
+  • Seamless fit with any roofing material — slate, cedar, tile, and beyond
+  • Built to last on high-end custom homes
+  • Proudly serving the greater Chicagoland area
+
+If you have upcoming projects where quality chimney metalwork matters, I'd love to be a part of your team. Feel free to reply here or give me a call at ${s.phone}.
+
+Thanks for your time — looking forward to connecting!
+
+${s.name}
+${s.company}
+${s.phone}
+${s.email}`;
+  }
+
   return `Hi ${coName} Team,
 
 My name is ${s.name} from ${s.company} — we're a local metalworking shop specializing in custom chimney flashings for high-end residential projects throughout the Chicagoland area.
