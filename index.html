@@ -273,7 +273,7 @@
         <label><input type="checkbox" id="chkShowRoofers"  checked onchange="applyFilters()"> 🔴🟡 Roofers</label>
         <label><input type="checkbox" id="chkShowBuilders" checked onchange="applyFilters()"> 🔵 Builders</label>
       </div>
-      <p class="priority-note">🔴 <b>Unlimited</b> roofer = broadest scope. &nbsp;🟡 <b>Limited</b> = residential. &nbsp;🔵 <b>Builder</b> = executive home builder.</p>
+      <p class="priority-note">🔴 <b>Unlimited</b> roofers = broadest scope, best fit for specialty chimney work. Sheet metal shops already filtered out. 🔵 <b>Builders</b> = executive/custom home builders.</p>
     </div>
 
     <!-- Stats -->
@@ -305,7 +305,7 @@
 
     <!-- Filter checkboxes -->
     <div class="filter-row" id="filterRow" style="display:none">
-      <label><input type="checkbox" id="chkUnlimited" onchange="applyFilters()"> Unlimited only</label>
+      <label><input type="checkbox" id="chkUnlimited" onchange="applyFilters()" checked> Unlimited roofers only</label>
       <label><input type="checkbox" id="chkHideContacted" onchange="applyFilters()"> Hide contacted</label>
       <label><input type="checkbox" id="chkResponded" onchange="applyFilters()"> Responded only</label>
     </div>
@@ -386,23 +386,40 @@ const ZIPPO_URL = 'https://api.zippopotam.us/us/';
 const NAP_CENTER = [41.7508, -88.1535];
 const TARGET_COUNTIES = ['DUPAGE','WILL','KANE','KENDALL'];
 
-/* Curated list of executive/custom home builders in the Naperville area */
+/* Curated list of executive/mid-to-high-end custom home builders in the Naperville / DuPage / western suburbs area */
 const STATIC_BUILDERS = [
-  { name: "DJK Custom Homes",              city: "Naperville",    zip: "60540" },
-  { name: "Oak Hill Builders",             city: "Naperville",    zip: "60565" },
-  { name: "Overstreet Builders",           city: "Wheaton",       zip: "60187" },
-  { name: "Shamrock Custom Builders",      city: "Naperville",    zip: "60563" },
-  { name: "SG Home Builders",             city: "Downers Grove", zip: "60515" },
-  { name: "Michael Bennett Homes",         city: "Naperville",    zip: "60540" },
-  { name: "HJH Homes",                     city: "Naperville",    zip: "60564" },
-  { name: "Fischer Building & Remodeling", city: "Naperville",    zip: "60564" },
-  { name: "Toll Brothers",                 city: "Naperville",    zip: "60563" },
-  { name: "Pulte Homes",                   city: "Naperville",    zip: "60540" },
-  { name: "William Ryan Homes",            city: "Aurora",        zip: "60504" },
-  { name: "Lennar",                        city: "Plainfield",    zip: "60544" },
-  { name: "K. Hovnanian Homes",            city: "Aurora",        zip: "60502" },
-  { name: "Gallagher & Henry",             city: "Orland Park",   zip: "60462" },
-  { name: "Cambridge Homes",               city: "Lisle",         zip: "60532" },
+  /* Naperville core */
+  { name: "DJK Custom Homes",              city: "Naperville",      zip: "60540" },
+  { name: "Oak Hill Builders",             city: "Naperville",      zip: "60565" },
+  { name: "Shamrock Custom Builders",      city: "Naperville",      zip: "60563" },
+  { name: "Michael Bennett Homes",         city: "Naperville",      zip: "60540" },
+  { name: "HJH Homes",                     city: "Naperville",      zip: "60564" },
+  { name: "Fischer Building & Remodeling", city: "Naperville",      zip: "60564" },
+  { name: "Meritus Homes",                 city: "Naperville",      zip: "60540" },
+  /* DuPage County */
+  { name: "Airhart Construction",          city: "Winfield",        zip: "60190" },
+  { name: "Rite-Way Custom Homes",         city: "Glen Ellyn",      zip: "60137" },
+  { name: "Overstreet Builders",           city: "Wheaton",         zip: "60187" },
+  { name: "SG Home Builders",             city: "Downers Grove",   zip: "60515" },
+  { name: "DuPage Homes Inc.",             city: "Bloomingdale",    zip: "60108" },
+  /* Hinsdale / Oak Brook / Burr Ridge luxury corridor */
+  { name: "Oakley Home Builders",          city: "Hinsdale",        zip: "60521" },
+  { name: "Ross Builders Inc.",            city: "Hinsdale",        zip: "60521" },
+  { name: "MDG Builders",                  city: "Hinsdale",        zip: "60521" },
+  { name: "Clairmont Ltd",                 city: "Hinsdale",        zip: "60521" },
+  { name: "Buona Homes",                   city: "Hinsdale",        zip: "60521" },
+  { name: "Alpine Custom Homes",           city: "Hinsdale",        zip: "60521" },
+  { name: "Scott Simpson Design Build",    city: "Hinsdale",        zip: "60521" },
+  { name: "Hinsbrook Construction",        city: "Elmhurst",        zip: "60126" },
+  /* Lisle / Aurora / Plainfield */
+  { name: "Cambridge Homes",               city: "Lisle",           zip: "60532" },
+  { name: "William Ryan Homes",            city: "Aurora",          zip: "60504" },
+  { name: "K. Hovnanian Homes",            city: "Aurora",          zip: "60502" },
+  /* National luxury builders active in the area */
+  { name: "Toll Brothers",                 city: "Naperville",      zip: "60563" },
+  { name: "Pulte Homes",                   city: "Naperville",      zip: "60540" },
+  { name: "Lennar",                        city: "Plainfield",      zip: "60544" },
+  { name: "Gallagher & Henry",             city: "Orland Park",     zip: "60462" },
 ];
 
 /* ─────────────────────────────────────────────────────
@@ -495,9 +512,16 @@ async function loadAll() {
     if (!res.ok) throw new Error(`IDFPR API ${res.status}`);
     const data  = await res.json();
 
+    /* Keywords that suggest a roofer already does their own sheet metal/flashing work */
+    const ownMetalTerms = ['sheet metal','metal works','metalwork','metalworks',' metals ','metals inc','metals llc','metals co',' flashing'];
+
     /* Parse records */
     const raw = data
-      .filter(r => r.business_name || (r.first_name && r.last_name))
+      .filter(r => {
+        if (!r.business_name && !(r.first_name && r.last_name)) return false;
+        const n = (r.business_name || '').toLowerCase();
+        return !ownMetalTerms.some(t => n.includes(t));
+      })
       .map(r => ({
         id:                  r.license_number,
         name:                r.business_name || [r.first_name, r.last_name].filter(Boolean).join(' '),
