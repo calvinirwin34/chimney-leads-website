@@ -3,285 +3,592 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naperville Area Roofer &amp; Builder Lead Finder – Chimney Flashings</title>
+  <title>Nate Voogt Metal Work — Lead Finder</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       height: 100vh;
       display: flex;
       flex-direction: column;
-      background: #f1f5f9;
+      background: #f8f7f4;
       overflow: hidden;
+      color: #1a1a1a;
     }
 
+    /* ── Header ── */
     header {
-      background: #1e293b;
-      color: white;
-      padding: 10px 18px;
+      background: #111827;
+      color: #fff;
+      padding: 0 20px;
+      height: 60px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      gap: 14px;
       flex-shrink: 0;
+      z-index: 200;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .header-logo {
+      height: 44px;
+      width: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .header-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .header-text h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .header-text p {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 1px;
+      letter-spacing: 0.02em;
+    }
+    .mobile-toggle {
+      display: none;
+      margin-left: auto;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* ── Layout ── */
+    .app-body { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 360px;
+      min-width: 360px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid #e5e5e5;
       z-index: 10;
     }
-    header .logo { font-size: 1.6rem; }
-    header h1 { font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
-    header p  { font-size: 0.74rem; opacity: 0.75; margin-top: 2px; }
 
-    .app-body { display: flex; flex: 1; overflow: hidden; }
-
-    .sidebar {
-      width: 350px; min-width: 350px;
-      background: #fff;
-      display: flex; flex-direction: column;
-      overflow: hidden;
-      border-right: 1px solid #e2e8f0;
-      box-shadow: 2px 0 10px rgba(0,0,0,0.06);
-      z-index: 5;
+    /* Sender strip */
+    .sender-strip {
+      padding: 10px 16px;
+      border-bottom: 1px solid #efefef;
+      background: #fafafa;
     }
-
-    .sender-strip { padding: 8px 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
     .sender-strip summary {
-      cursor: pointer; font-size: 0.74rem; font-weight: 600; color: #475569;
-      list-style: none; display: flex; align-items: center; gap: 5px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #6b7280;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    .sender-strip summary::before { content: '▶'; font-size: 0.6rem; }
-    .sender-strip[open] summary::before { content: '▼'; }
-    .sender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+    .sender-strip summary::after { content: '+'; font-size: 1rem; line-height: 1; }
+    .sender-strip[open] summary::after { content: '−'; }
+    .sender-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
     .sender-grid input {
-      border: 1px solid #cbd5e1; border-radius: 5px;
-      padding: 4px 7px; font-size: 0.72rem; color: #334155; background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.75rem;
+      color: #1a1a1a;
+      background: #fff;
+      font-family: inherit;
     }
-    .sender-grid input:focus { outline: none; border-color: #94a3b8; }
+    .sender-grid input:focus { outline: none; border-color: #9ca3af; }
 
+    /* Controls */
     .controls {
-      padding: 10px 14px 6px;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex; flex-direction: column; gap: 6px;
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid #efefef;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
-    .controls input, .controls select {
-      width: 100%; border: 1px solid #cbd5e1; border-radius: 6px;
-      padding: 6px 10px; font-size: 0.8rem; color: #334155;
-      background: #f8fafc;
+    .controls input[type="text"],
+    .controls select {
+      width: 100%;
+      border: 1px solid #e5e5e5;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      color: #1a1a1a;
+      background: #fafafa;
+      font-family: inherit;
     }
-    .controls input:focus, .controls select:focus { outline: none; border-color: #94a3b8; background: #fff; }
-    .priority-note { font-size: 0.68rem; color: #64748b; line-height: 1.4; }
+    .controls input[type="text"]:focus,
+    .controls select:focus { outline: none; border-color: #9ca3af; background: #fff; }
 
+    .type-toggle {
+      display: flex;
+      gap: 8px;
+    }
+    .type-btn {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #e5e5e5;
+      background: #fafafa;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #6b7280;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .type-btn.active-roofer  { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+    .type-btn.active-builder { background: #eff6ff; border-color: #93c5fd; color: #2563eb; }
+
+    .filter-note {
+      font-size: 0.68rem;
+      color: #9ca3af;
+      line-height: 1.5;
+    }
+
+    /* Stats */
     .stats-bar {
-      padding: 8px 14px; display: flex; gap: 8px;
-      border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
+      padding: 8px 14px;
+      display: flex;
+      gap: 7px;
+      border-bottom: 1px solid #efefef;
     }
     .stat-card {
-      flex: 1; min-width: 60px; background: #f8fafc;
-      border: 1px solid #e2e8f0; border-radius: 8px;
-      padding: 6px 8px; text-align: center;
+      flex: 1;
+      background: #fafafa;
+      border: 1px solid #efefef;
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
     }
-    .stat-num { font-size: 1.2rem; font-weight: 700; color: #1e293b; }
-    .stat-lbl { font-size: 0.62rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-num { font-size: 1.25rem; font-weight: 700; color: #111827; }
+    .stat-lbl { font-size: 0.6rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1px; }
 
+    /* Legend */
     .legend {
-      padding: 6px 14px; display: flex; gap: 12px; flex-wrap: wrap;
-      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 14px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #efefef;
     }
-    .legend span { font-size: 0.7rem; color: #475569; display: flex; align-items: center; gap: 4px; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend span {
+      font-size: 0.68rem;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
 
+    /* Results header */
     .results-header {
-      padding: 6px 14px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid #e2e8f0;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #efefef;
     }
-    .results-header span { font-size: 0.72rem; color: #64748b; font-weight: 500; }
-    .results-header select { font-size: 0.72rem; border: 1px solid #cbd5e1; border-radius: 5px; padding: 3px 6px; background: #f8fafc; color: #334155; }
+    .results-header span {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+    .results-header select {
+      font-size: 0.72rem;
+      border: 1px solid #e5e5e5;
+      border-radius: 6px;
+      padding: 3px 7px;
+      background: #fafafa;
+      color: #374151;
+      font-family: inherit;
+    }
 
+    /* Filter row */
     .filter-row {
-      padding: 5px 14px; display: flex; gap: 14px; flex-wrap: wrap;
-      border-bottom: 1px solid #e2e8f0;
+      padding: 5px 14px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #efefef;
     }
-    .filter-row label { font-size: 0.7rem; color: #475569; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-
-    .daycare-list { flex: 1; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
-
-    .dc-card {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
-      padding: 10px 12px; cursor: pointer; transition: box-shadow 0.15s;
-      position: relative;
+    .filter-row label {
+      font-size: 0.69rem;
+      color: #6b7280;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
-    .dc-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-color: #94a3b8; }
-    .dc-card.contacted { border-left: 3px solid #7c3aed; }
-    .dc-card.responded { border-left: 3px solid #b45309; }
 
-    .dc-header { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
-    .dc-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
-    .dc-name { font-size: 0.82rem; font-weight: 600; color: #1e293b; line-height: 1.3; }
-    .dc-meta { font-size: 0.72rem; color: #64748b; margin-bottom: 6px; }
+    /* Lead list */
+    .lead-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
 
-    .dc-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+    .lead-card {
+      background: #fff;
+      border: 1px solid #efefef;
+      border-radius: 10px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .lead-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.07); border-color: #d1d5db; }
+    .lead-card.contacted { border-left: 3px solid #7c3aed; }
+    .lead-card.responded { border-left: 3px solid #92400e; }
+
+    .lead-header { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 3px; }
+    .lead-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .lead-name { font-size: 0.82rem; font-weight: 600; color: #111827; line-height: 1.3; }
+    .lead-meta { font-size: 0.7rem; color: #9ca3af; margin-bottom: 6px; padding-left: 19px; }
+
+    .lead-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; padding-left: 19px; }
     .badge {
-      font-size: 0.62rem; font-weight: 700; padding: 2px 6px;
-      border-radius: 4px; text-transform: uppercase; letter-spacing: 0.04em;
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
     .badge-unlimited { background: #fef2f2; color: #dc2626; }
     .badge-limited   { background: #fffbeb; color: #d97706; }
     .badge-builder   { background: #eff6ff; color: #2563eb; }
     .badge-contacted { background: #f5f3ff; color: #7c3aed; }
-    .badge-responded { background: #fefce8; color: #b45309; }
+    .badge-responded { background: #fef3c7; color: #92400e; }
 
-    .type-toggle { display: flex; gap: 14px; }
-    .type-toggle label { font-size: 0.75rem; color: #334155; cursor: pointer; display: flex; align-items: center; gap: 4px; font-weight: 500; }
-
-    .dc-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .lead-actions { display: flex; gap: 5px; flex-wrap: wrap; padding-left: 19px; }
     .btn-sm {
-      font-size: 0.68rem; padding: 3px 9px; border: none; border-radius: 5px;
-      cursor: pointer; font-weight: 600; transition: opacity 0.15s;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s;
+      letter-spacing: 0.01em;
     }
-    .btn-sm:hover { opacity: 0.85; }
-    .btn-email    { background: #1e293b; color: #fff; }
-    .btn-contact  { background: #7c3aed; color: #fff; }
-    .btn-uncontact{ background: #e2e8f0; color: #475569; }
-    .btn-respond  { background: #b45309; color: #fff; }
-    .btn-unrespond{ background: #fef3c7; color: #92400e; }
-    .btn-map      { background: #0284c7; color: #fff; }
+    .btn-sm:hover { opacity: 0.82; }
+    .btn-email     { background: #111827; color: #fff; }
+    .btn-contact   { background: #7c3aed; color: #fff; }
+    .btn-uncontact { background: #f3f4f6; color: #6b7280; }
+    .btn-respond   { background: #92400e; color: #fff; }
+    .btn-unrespond { background: #fef3c7; color: #92400e; }
+    .btn-map       { background: #f3f4f6; color: #374151; }
 
-    .empty-state { text-align: center; color: #94a3b8; font-size: 0.8rem; padding: 40px 20px; }
+    .empty-state {
+      text-align: center;
+      color: #d1d5db;
+      font-size: 0.82rem;
+      padding: 48px 20px;
+      line-height: 1.6;
+    }
 
+    /* Sidebar footer */
     .sidebar-footer {
-      padding: 10px 14px; border-top: 1px solid #e2e8f0;
-      display: flex; gap: 7px;
+      padding: 10px 14px;
+      border-top: 1px solid #efefef;
+      display: flex;
+      gap: 7px;
     }
     .sidebar-footer button {
-      flex: 1; padding: 7px; border: none; border-radius: 7px;
-      font-size: 0.74rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #e5e5e5;
+      border-radius: 7px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s;
+      letter-spacing: 0.02em;
     }
-    .sidebar-footer button:hover { opacity: 0.85; }
-    .sidebar-footer button:disabled { opacity: 0.4; cursor: not-allowed; }
-    #emailAllBtn { background: #1e293b; color: #fff; }
-    #exportBtn   { background: #e2e8f0; color: #334155; }
-    #clearBtn    { background: #fee2e2; color: #dc2626; }
+    .sidebar-footer button:hover { opacity: 0.82; }
+    .sidebar-footer button:disabled { opacity: 0.35; cursor: not-allowed; }
+    #emailAllBtn { background: #111827; color: #fff; border-color: #111827; }
+    #exportBtn   { background: #fff; color: #374151; }
+    #clearBtn    { background: #fff; color: #dc2626; border-color: #fecaca; }
 
+    /* Map */
     #map { flex: 1; z-index: 1; }
 
     /* Modals */
     .modal-overlay {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.45); z-index: 9999;
-      backdrop-filter: blur(2px);
-      align-items: center; justify-content: center;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 9999;
+      backdrop-filter: blur(3px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .modal-box {
-      background: #fff; border-radius: 14px;
-      width: 520px; max-width: 95vw; max-height: 90vh;
-      display: flex; flex-direction: column;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      background: #fff;
+      border-radius: 14px;
+      width: 520px;
+      max-width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.2);
       overflow: hidden;
     }
     .modal-head {
-      padding: 14px 18px; background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex; align-items: flex-start; gap: 10px;
+      padding: 16px 18px;
+      background: #fafafa;
+      border-bottom: 1px solid #efefef;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
     }
-    .modal-head h2 { font-size: 1rem; font-weight: 700; color: #1e293b; }
-    .modal-head p  { font-size: 0.74rem; color: #64748b; }
+    .modal-head h2 { font-size: 0.95rem; font-weight: 700; color: #111827; }
+    .modal-head p  { font-size: 0.72rem; color: #9ca3af; margin-top: 2px; }
     .modal-close {
-      margin-left: auto; background: none; border: none;
-      font-size: 1.2rem; cursor: pointer; color: #64748b; padding: 2px 6px;
+      margin-left: auto;
+      background: none;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: #9ca3af;
+      padding: 2px 4px;
+      line-height: 1;
     }
-    .modal-body { padding: 14px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
-    .modal-foot { padding: 12px 18px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid #efefef;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
     .email-field { display: flex; flex-direction: column; gap: 4px; }
-    .email-field label { font-size: 0.72rem; font-weight: 600; color: #475569; }
-    .email-field input, .email-field textarea {
-      border: 1px solid #cbd5e1; border-radius: 7px;
-      padding: 7px 10px; font-size: 0.78rem; color: #1e293b;
-      font-family: inherit; resize: vertical;
+    .email-field label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
-    .email-field input:focus, .email-field textarea:focus { outline: none; border-color: #94a3b8; }
+    .email-field input,
+    .email-field textarea {
+      border: 1px solid #e5e5e5;
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      color: #111827;
+      font-family: inherit;
+      resize: vertical;
+      background: #fafafa;
+    }
+    .email-field input:focus,
+    .email-field textarea:focus { outline: none; border-color: #9ca3af; background: #fff; }
 
     .btn-em {
-      padding: 7px 13px; border: none; border-radius: 7px;
-      font-size: 0.74rem; font-weight: 600; cursor: pointer;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.02em;
     }
-    .btn-em:hover { opacity: 0.85; }
-    .btn-copy   { background: #1e293b; color: #fff; }
+    .btn-em:hover { opacity: 0.84; }
+    .btn-copy   { background: #111827; color: #fff; }
     .btn-html   { background: #7c3aed; color: #fff; }
     .btn-mailto { background: #1e40af; color: #fff; }
     .btn-gmail  { background: #dc2626; color: #fff; }
-    .btn-skip   { background: #e2e8f0; color: #475569; }
+    .btn-skip   { background: #f3f4f6; color: #374151; }
     .copy-ok { font-size: 0.72rem; color: #16a34a; font-weight: 600; display: none; }
 
-    .sq-progress-wrap { height: 4px; background: #e2e8f0; border-radius: 2px; margin-top: 5px; }
-    .sq-progress-fill { height: 100%; background: #1e293b; border-radius: 2px; transition: width 0.3s; }
+    .sq-progress-wrap { height: 3px; background: #e5e5e5; border-radius: 2px; margin-top: 6px; }
+    .sq-progress-fill { height: 100%; background: #111827; border-radius: 2px; transition: width 0.3s; }
 
     /* Loading overlay */
     #loadingOverlay {
-      position: fixed; inset: 0; background: rgba(30,41,59,0.85);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 99999; gap: 16px;
+      position: fixed;
+      inset: 0;
+      background: rgba(17,24,39,0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      gap: 16px;
     }
     .spinner {
-      width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.3);
-      border-top-color: #fff; border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    #loadingText { color: #fff; font-size: 0.9rem; font-weight: 500; }
+    #loadingText { color: rgba(255,255,255,0.8); font-size: 0.85rem; font-weight: 500; }
 
-    /* Leaflet popup tweak */
-    .leaflet-popup-content { font-size: 0.8rem; line-height: 1.5; min-width: 160px; }
-    .leaflet-popup-content b { color: #1e293b; }
+    /* Leaflet popup */
+    .leaflet-popup-content { font-size: 0.8rem; line-height: 1.6; min-width: 170px; font-family: 'Inter', sans-serif; }
+    .leaflet-popup-content b { color: #111827; font-weight: 600; }
 
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #e5e5e5; border-radius: 2px; }
+
+    /* ── Mobile ── */
+    @media (max-width: 767px) {
+      body { overflow: hidden; }
+
+      .mobile-toggle { display: block; }
+
+      .app-body { position: relative; }
+
+      #map {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+        width: 100%;
+        z-index: 1;
+      }
+
+      .sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: 0;
+        height: 75vh;
+        border-right: none;
+        border-top: 1px solid #e5e5e5;
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -4px 24px rgba(0,0,0,0.14);
+        transform: translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.32,0.72,0,1);
+        z-index: 100;
+      }
+      .sidebar.open { transform: translateY(0); }
+
+      .sidebar-drag {
+        display: flex;
+        justify-content: center;
+        padding: 10px 0 4px;
+        cursor: grab;
+      }
+      .sidebar-drag-handle {
+        width: 36px;
+        height: 4px;
+        background: #e5e5e5;
+        border-radius: 2px;
+      }
+
+      .modal-box { max-height: 92vh; }
+      .modal-foot { flex-direction: column; }
+      .modal-foot .btn-em { width: 100%; text-align: center; }
+
+      .btn-sm { padding: 6px 12px; font-size: 0.72rem; }
+
+      .lead-card { padding: 12px; }
+    }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">🔧</div>
-  <div>
-    <h1>Naperville Area Roofer &amp; Builder Lead Finder</h1>
-    <p>Custom Chimney Flashings &amp; Metalwork &nbsp;·&nbsp; Naperville &nbsp;·&nbsp; Aurora &nbsp;·&nbsp; Downers Grove &nbsp;·&nbsp; Joliet &amp; surrounding suburbs</p>
+  <div class="header-logo">
+    <img src="images/logo.jpg" alt="Nate Voogt Metal Work" />
   </div>
+  <div class="header-text">
+    <h1>Nate Voogt Metal Work</h1>
+    <p>Naperville Area — Roofer &amp; Builder Lead Finder</p>
+  </div>
+  <button class="mobile-toggle" onclick="toggleSidebar()">View Leads</button>
 </header>
 
 <div class="app-body">
-  <div class="sidebar">
+  <div class="sidebar" id="sidebar">
+
+    <div class="sidebar-drag" onclick="toggleSidebar()">
+      <div class="sidebar-drag-handle"></div>
+    </div>
 
     <!-- Sender details -->
     <details class="sender-strip">
-      <summary>&#9993; Your details for email templates</summary>
+      <summary>Your Contact Details</summary>
       <div class="sender-grid">
         <input type="text"  id="sName"    placeholder="Your name"    oninput="saveSender()" />
-        <input type="text"  id="sCompany" placeholder="Company name" oninput="saveSender()" />
+        <input type="text"  id="sCompany" placeholder="Company"      oninput="saveSender()" />
         <input type="tel"   id="sPhone"   placeholder="Phone"        oninput="saveSender()" />
-        <input type="email" id="sEmail"   placeholder="Your email"   oninput="saveSender()" />
+        <input type="email" id="sEmail"   placeholder="Email"        oninput="saveSender()" />
       </div>
     </details>
 
-    <!-- Search + filter -->
+    <!-- Search + filters -->
     <div class="controls">
-      <input type="text" id="searchInput" placeholder="&#128269; Search companies, cities…" oninput="applyFilters()" />
+      <input type="text" id="searchInput" placeholder="Search companies or cities..." oninput="applyFilters()" />
       <select id="cityFilter" onchange="applyFilters()">
         <option value="">All cities</option>
       </select>
       <div class="type-toggle">
-        <label><input type="checkbox" id="chkShowRoofers"  checked onchange="applyFilters()"> 🔴🟡 Roofers</label>
-        <label><input type="checkbox" id="chkShowBuilders" checked onchange="applyFilters()"> 🔵 Builders</label>
+        <button class="type-btn active-roofer" id="btnRoofers" onclick="toggleType('roofer')">Roofers</button>
+        <button class="type-btn active-builder" id="btnBuilders" onclick="toggleType('builder')">Builders</button>
       </div>
-      <p class="priority-note">🔴 <b>Unlimited</b> roofers = broadest scope, best fit for specialty chimney work. Sheet metal shops already filtered out. 🔵 <b>Builders</b> = executive/custom home builders.</p>
+      <p class="filter-note">Unlimited-licensed roofers are shown by default. Sheet metal shops have been excluded as they likely fabricate their own flashings.</p>
     </div>
 
     <!-- Stats -->
     <div class="stats-bar" id="statsBar" style="display:none">
-      <div class="stat-card"><div class="stat-num" id="statRoofers">–</div><div class="stat-lbl">Roofers</div></div>
-      <div class="stat-card"><div class="stat-num" id="statBuilders">–</div><div class="stat-lbl">Builders</div></div>
-      <div class="stat-card"><div class="stat-num" id="statContacted">–</div><div class="stat-lbl">Contacted</div></div>
-      <div class="stat-card"><div class="stat-num" id="statResponded">–</div><div class="stat-lbl">Responded</div></div>
+      <div class="stat-card"><div class="stat-num" id="statRoofers">—</div><div class="stat-lbl">Roofers</div></div>
+      <div class="stat-card"><div class="stat-num" id="statBuilders">—</div><div class="stat-lbl">Builders</div></div>
+      <div class="stat-card"><div class="stat-num" id="statContacted">—</div><div class="stat-lbl">Contacted</div></div>
+      <div class="stat-card"><div class="stat-num" id="statResponded">—</div><div class="stat-lbl">Responded</div></div>
     </div>
 
     <!-- Legend -->
@@ -290,10 +597,10 @@
       <span><span class="dot" style="background:#d97706"></span>Limited</span>
       <span><span class="dot" style="background:#2563eb"></span>Builder</span>
       <span><span class="dot" style="background:#7c3aed"></span>Contacted</span>
-      <span><span class="dot" style="background:#b45309"></span>Responded</span>
+      <span><span class="dot" style="background:#92400e"></span>Responded</span>
     </div>
 
-    <!-- Results header -->
+    <!-- Results count + sort -->
     <div class="results-header" id="resultsHeader" style="display:none">
       <span id="resultsCount">0 companies</span>
       <select id="sortSelect" onchange="applyFilters()">
@@ -305,67 +612,67 @@
 
     <!-- Filter checkboxes -->
     <div class="filter-row" id="filterRow" style="display:none">
-      <label><input type="checkbox" id="chkUnlimited" onchange="applyFilters()" checked> Unlimited roofers only</label>
+      <label><input type="checkbox" id="chkUnlimited" onchange="applyFilters()" checked> Unlimited only</label>
       <label><input type="checkbox" id="chkHideContacted" onchange="applyFilters()"> Hide contacted</label>
       <label><input type="checkbox" id="chkResponded" onchange="applyFilters()"> Responded only</label>
     </div>
 
-    <div class="daycare-list" id="facilityList"></div>
+    <div class="lead-list" id="facilityList"></div>
 
     <div class="sidebar-footer">
-      <button id="emailAllBtn" disabled onclick="openSendAll()">&#9993; Email All</button>
-      <button id="exportBtn"   disabled onclick="exportCsv()">&#8595; CSV</button>
-      <button id="clearBtn"    disabled onclick="resetAll()">&#8635; Reset</button>
+      <button id="emailAllBtn" disabled onclick="openSendAll()">Email All</button>
+      <button id="exportBtn"   disabled onclick="exportCsv()">Export CSV</button>
+      <button id="clearBtn"    disabled onclick="resetAll()">Reset</button>
     </div>
   </div>
 
   <div id="map"></div>
 </div>
 
-<!-- Single email modal -->
+<!-- Email modal -->
 <div class="modal-overlay" id="emailModal" onclick="if(event.target===this)closeEmail()">
   <div class="modal-box">
     <div class="modal-head">
-      <div><h2>&#9993; Draft Email</h2><p id="emailSubtitle">to company</p></div>
-      <button class="modal-close" onclick="closeEmail()">&#x2715;</button>
+      <div><h2>Draft Email</h2><p id="emailSubtitle">to company</p></div>
+      <button class="modal-close" onclick="closeEmail()">&times;</button>
     </div>
     <div class="modal-body">
       <div class="email-field"><label>Subject</label><input type="text" id="emailSubject" /></div>
       <div class="email-field"><label>Body</label><textarea id="emailBody" rows="14"></textarea></div>
     </div>
     <div class="modal-foot">
-      <button class="btn-em btn-copy"   onclick="copyEmail('emailSubject','emailBody','copyOk1')">&#128203; Copy Text</button>
-      <button class="btn-em btn-html"   onclick="copyHtmlEmail('copyOk1')">&#128444; Copy with Photos</button>
-      <button class="btn-em btn-mailto" onclick="openMailApp('emailSubject','emailBody')">&#128236; Mail App</button>
-      <button class="btn-em btn-gmail"  onclick="openGmail('emailSubject','emailBody')">&#9993; Gmail</button>
-      <span class="copy-ok" id="copyOk1">&#10003; Copied!</span>
+      <button class="btn-em btn-copy"   onclick="copyEmail('emailSubject','emailBody','copyOk1')">Copy Text</button>
+      <button class="btn-em btn-html"   onclick="copyHtmlEmail('copyOk1')">Copy Rich Text</button>
+      <button class="btn-em btn-mailto" onclick="openMailApp('emailSubject','emailBody')">Mail App</button>
+      <button class="btn-em btn-gmail"  onclick="openGmail('emailSubject','emailBody')">Gmail</button>
+      <span class="copy-ok" id="copyOk1">Copied</span>
     </div>
   </div>
 </div>
 
-<!-- Send-all queue modal -->
+<!-- Send-all modal -->
 <div class="modal-overlay" id="sendAllModal" onclick="if(event.target===this)closeSendAll()">
   <div class="modal-box">
     <div class="modal-head">
       <div style="flex:1">
-        <h2>&#9993; Email Campaign</h2>
-        <p id="sqProgressLabel">Loading&hellip;</p>
+        <h2>Email Campaign</h2>
+        <p id="sqProgressLabel">Loading...</p>
         <div class="sq-progress-wrap"><div class="sq-progress-fill" id="sqProgressFill" style="width:0%"></div></div>
       </div>
-      <button class="modal-close" onclick="closeSendAll()">&#x2715;</button>
+      <button class="modal-close" onclick="closeSendAll()">&times;</button>
     </div>
     <div class="modal-body">
       <div class="email-field"><label>Sending to</label><input type="text" id="sqTo" readonly /></div>
       <div class="email-field"><label>Subject</label><input type="text" id="sqSubject" /></div>
-      <div class="email-field"><label>Body</label><textarea id="sqBody" rows="13"></textarea></div>
+      <div class="email-field"><label>Body</label><textarea id="sqBody" rows="12"></textarea></div>
     </div>
     <div class="modal-foot">
-      <button class="btn-em btn-skip"   onclick="sqSkip()">Skip &rarr;</button>
-      <button class="btn-em btn-copy"   onclick="sqCopyAndNext()">&#128203; Copy Text &amp; Next</button>
-      <button class="btn-em btn-html"   onclick="sqCopyHtmlAndNext()">&#128444; Copy with Photos &amp; Next</button>
-      <button class="btn-em btn-mailto" onclick="sqSend('mailto')">&#128236; Mail App &amp; Next</button>
-      <button class="btn-em btn-gmail"  onclick="sqSend('gmail')">&#9993; Gmail &amp; Next</button>
-      <span class="copy-ok" id="sqCopyOk">&#10003; Copied!</span>
+      <button class="btn-em btn-skip"   onclick="sqSkip()">Skip</button>
+      <button class="btn-em btn-copy"   onclick="sqCopyAndNext()">Copy &amp; Next</button>
+      <button class="btn-em btn-html"   onclick="sqCopyHtmlAndNext()">Copy Rich Text &amp; Next</button>
+      <button class="btn-em btn-mailto" onclick="sqSend('mailto')">Mail App &amp; Next</button>
+      <button class="btn-em btn-gmail"  onclick="sqSend('gmail')">Gmail &amp; Next</button>
+      <span class="copy-ok" id="sqCopyOk">Copied</span>
     </div>
   </div>
 </div>
@@ -373,113 +680,88 @@
 <!-- Loading overlay -->
 <div id="loadingOverlay">
   <div class="spinner"></div>
-  <div id="loadingText">Loading roofing contractor data&hellip;</div>
+  <div id="loadingText">Loading contractor data...</div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-/* ─────────────────────────────────────────────────────
-   Config
-───────────────────────────────────────────────────── */
 const IDFPR_URL = 'https://data.illinois.gov/resource/pzzh-kp68.json';
 const ZIPPO_URL = 'https://api.zippopotam.us/us/';
 const NAP_CENTER = [41.7508, -88.1535];
 const TARGET_COUNTIES = ['DUPAGE','WILL','KANE','KENDALL'];
 
-/* Curated list of executive/mid-to-high-end custom home builders in the Naperville / DuPage / western suburbs area */
 const STATIC_BUILDERS = [
-  /* Naperville core */
-  { name: "DJK Custom Homes",              city: "Naperville",      zip: "60540" },
-  { name: "Oak Hill Builders",             city: "Naperville",      zip: "60565" },
-  { name: "Shamrock Custom Builders",      city: "Naperville",      zip: "60563" },
-  { name: "Michael Bennett Homes",         city: "Naperville",      zip: "60540" },
-  { name: "HJH Homes",                     city: "Naperville",      zip: "60564" },
-  { name: "Fischer Building & Remodeling", city: "Naperville",      zip: "60564" },
-  { name: "Meritus Homes",                 city: "Naperville",      zip: "60540" },
-  /* DuPage County */
-  { name: "Airhart Construction",          city: "Winfield",        zip: "60190" },
-  { name: "Rite-Way Custom Homes",         city: "Glen Ellyn",      zip: "60137" },
-  { name: "Overstreet Builders",           city: "Wheaton",         zip: "60187" },
-  { name: "SG Home Builders",             city: "Downers Grove",   zip: "60515" },
-  { name: "DuPage Homes Inc.",             city: "Bloomingdale",    zip: "60108" },
-  /* Hinsdale / Oak Brook / Burr Ridge luxury corridor */
-  { name: "Oakley Home Builders",          city: "Hinsdale",        zip: "60521" },
-  { name: "Ross Builders Inc.",            city: "Hinsdale",        zip: "60521" },
-  { name: "MDG Builders",                  city: "Hinsdale",        zip: "60521" },
-  { name: "Clairmont Ltd",                 city: "Hinsdale",        zip: "60521" },
-  { name: "Buona Homes",                   city: "Hinsdale",        zip: "60521" },
-  { name: "Alpine Custom Homes",           city: "Hinsdale",        zip: "60521" },
-  { name: "Scott Simpson Design Build",    city: "Hinsdale",        zip: "60521" },
-  { name: "Hinsbrook Construction",        city: "Elmhurst",        zip: "60126" },
-  /* Lisle / Aurora / Plainfield */
-  { name: "Cambridge Homes",               city: "Lisle",           zip: "60532" },
-  { name: "William Ryan Homes",            city: "Aurora",          zip: "60504" },
-  { name: "K. Hovnanian Homes",            city: "Aurora",          zip: "60502" },
-  /* National luxury builders active in the area */
-  { name: "Toll Brothers",                 city: "Naperville",      zip: "60563" },
-  { name: "Pulte Homes",                   city: "Naperville",      zip: "60540" },
-  { name: "Lennar",                        city: "Plainfield",      zip: "60544" },
-  { name: "Gallagher & Henry",             city: "Orland Park",     zip: "60462" },
+  { name: "DJK Custom Homes",              city: "Naperville",    zip: "60540" },
+  { name: "Oak Hill Builders",             city: "Naperville",    zip: "60565" },
+  { name: "Shamrock Custom Builders",      city: "Naperville",    zip: "60563" },
+  { name: "Michael Bennett Homes",         city: "Naperville",    zip: "60540" },
+  { name: "HJH Homes",                     city: "Naperville",    zip: "60564" },
+  { name: "Fischer Building & Remodeling", city: "Naperville",    zip: "60564" },
+  { name: "Meritus Homes",                 city: "Naperville",    zip: "60540" },
+  { name: "Airhart Construction",          city: "Winfield",      zip: "60190" },
+  { name: "Rite-Way Custom Homes",         city: "Glen Ellyn",    zip: "60137" },
+  { name: "Overstreet Builders",           city: "Wheaton",       zip: "60187" },
+  { name: "SG Home Builders",              city: "Downers Grove", zip: "60515" },
+  { name: "DuPage Homes Inc.",             city: "Bloomingdale",  zip: "60108" },
+  { name: "Oakley Home Builders",          city: "Hinsdale",      zip: "60521" },
+  { name: "Ross Builders Inc.",            city: "Hinsdale",      zip: "60521" },
+  { name: "MDG Builders",                  city: "Hinsdale",      zip: "60521" },
+  { name: "Clairmont Ltd",                 city: "Hinsdale",      zip: "60521" },
+  { name: "Buona Homes",                   city: "Hinsdale",      zip: "60521" },
+  { name: "Alpine Custom Homes",           city: "Hinsdale",      zip: "60521" },
+  { name: "Scott Simpson Design Build",    city: "Hinsdale",      zip: "60521" },
+  { name: "Hinsbrook Construction",        city: "Elmhurst",      zip: "60126" },
+  { name: "Cambridge Homes",               city: "Lisle",         zip: "60532" },
+  { name: "William Ryan Homes",            city: "Aurora",        zip: "60504" },
+  { name: "K. Hovnanian Homes",            city: "Aurora",        zip: "60502" },
+  { name: "Toll Brothers",                 city: "Naperville",    zip: "60563" },
+  { name: "Pulte Homes",                   city: "Naperville",    zip: "60540" },
+  { name: "Lennar",                        city: "Plainfield",    zip: "60544" },
+  { name: "Gallagher & Henry",             city: "Orland Park",   zip: "60462" },
 ];
 
-/* ─────────────────────────────────────────────────────
-   State
-───────────────────────────────────────────────────── */
 let allPrograms = [];
 let filtered    = [];
 let markers     = {};
 let zipCache    = {};
+let showRoofers  = true;
+let showBuilders = true;
 let contacted   = new Set(JSON.parse(localStorage.getItem('chim_contacted') || '[]'));
 let responded   = new Set(JSON.parse(localStorage.getItem('chim_responded') || '[]'));
 let sendQueue   = [];
 let sqIndex     = 0;
 let currentEmailFacility = null;
 
-/* ─────────────────────────────────────────────────────
-   Map
-───────────────────────────────────────────────────── */
 const map = L.map('map').setView(NAP_CENTER, 10);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
+  attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>',
   maxZoom: 19,
 }).addTo(map);
 const markerLayer = L.layerGroup().addTo(map);
 
-/* ─────────────────────────────────────────────────────
-   Icons
-───────────────────────────────────────────────────── */
 const mkIcon = (color, size) => L.divIcon({
   className: '',
-  html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,0.5)"></div>`,
+  html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,0.4)"></div>`,
   iconSize: [size, size], iconAnchor: [size/2, size/2],
 });
 const ICONS = {
-  high:      mkIcon('#dc2626', 16),
-  medium:    mkIcon('#d97706', 13),
-  builder:   mkIcon('#2563eb', 14),
-  contacted: mkIcon('#7c3aed', 13),
-  responded: mkIcon('#b45309', 15),
+  high:      mkIcon('#dc2626', 15),
+  medium:    mkIcon('#d97706', 12),
+  builder:   mkIcon('#2563eb', 13),
+  contacted: mkIcon('#7c3aed', 12),
+  responded: mkIcon('#92400e', 14),
 };
 
-/* ─────────────────────────────────────────────────────
-   Priority
-   high   = UNLIMITED license (broadest scope)
-   medium = LIMITED license
-───────────────────────────────────────────────────── */
 function getPriority(d) {
   if (d.type === 'builder') return 'builder';
   return d.specialty_qualifier === 'UNLIMITED' ? 'high' : 'medium';
 }
-
 function getStatus(d) {
   if (d.responded) return 'responded';
   if (d.contacted) return 'contacted';
   return d.priority;
 }
 
-/* ─────────────────────────────────────────────────────
-   Geocoding via zippopotam.us (free, no key, CORS-ok)
-───────────────────────────────────────────────────── */
 async function geocodeZip(zip) {
   const clean = (zip || '').replace(/[^0-9]/g, '').slice(0, 5);
   if (!clean) return null;
@@ -494,16 +776,11 @@ async function geocodeZip(zip) {
     return zipCache[clean];
   } catch { zipCache[clean] = null; return null; }
 }
-
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-
 function jitter(v) { return v + (Math.random() - 0.5) * 0.016; }
 
-/* ─────────────────────────────────────────────────────
-   Load from IDFPR Socrata API
-───────────────────────────────────────────────────── */
 async function loadAll() {
-  showLoading('Fetching roofing contractor data from Illinois IDFPR…');
+  showLoading('Fetching Illinois roofing license data...');
   try {
     const countyClause = TARGET_COUNTIES.map(c => `county='${c}'`).join(' OR ');
     const where = `license_type='ROOFING CONTRACTOR' AND license_status='ACTIVE' AND description='LICENSED ROOFING CONTRACTOR' AND (${countyClause})`;
@@ -512,10 +789,7 @@ async function loadAll() {
     if (!res.ok) throw new Error(`IDFPR API ${res.status}`);
     const data  = await res.json();
 
-    /* Keywords that suggest a roofer already does their own sheet metal/flashing work */
     const ownMetalTerms = ['sheet metal','metal works','metalwork','metalworks',' metals ','metals inc','metals llc','metals co',' flashing'];
-
-    /* Parse records */
     const raw = data
       .filter(r => {
         if (!r.business_name && !(r.first_name && r.last_name)) return false;
@@ -523,49 +797,43 @@ async function loadAll() {
         return !ownMetalTerms.some(t => n.includes(t));
       })
       .map(r => ({
-        id:                  r.license_number,
-        name:                r.business_name || [r.first_name, r.last_name].filter(Boolean).join(' '),
-        city:                r.city ? r.city.trim() : null,
-        zip:                 (r.zip || '').replace(/[^0-9]/g, '').slice(0, 5) || null,
-        county:              r.county || null,
+        id: r.license_number,
+        name: r.business_name || [r.first_name, r.last_name].filter(Boolean).join(' '),
+        city: r.city ? r.city.trim() : null,
+        zip:  (r.zip || '').replace(/[^0-9]/g, '').slice(0, 5) || null,
+        county: r.county || null,
         specialty_qualifier: r.specialty_qualifier || 'LIMITED',
-        license_number:      r.license_number || null,
-        expiration_date:     r.expiration_date || null,
-        ever_disciplined:    r.ever_disciplined || 'N',
+        license_number: r.license_number || null,
+        expiration_date: r.expiration_date || null,
         lat: null, lon: null,
       }));
 
-    /* Assign priority */
     raw.forEach(d => {
       d.priority  = getPriority(d);
       d.contacted = contacted.has(d.id);
       d.responded = responded.has(d.id);
     });
 
-    /* Merge static builders into raw list before geocoding */
     STATIC_BUILDERS.forEach((b, i) => {
       raw.push({
         id: `builder-${i}`,
         name: b.name, city: b.city, zip: b.zip,
         county: null, specialty_qualifier: null,
         license_number: null, expiration_date: null,
-        ever_disciplined: 'N', type: 'builder',
-        lat: null, lon: null,
+        type: 'builder', lat: null, lon: null,
         priority: 'builder',
         contacted: contacted.has(`builder-${i}`),
         responded: responded.has(`builder-${i}`),
       });
     });
 
-    /* Geocode unique ZIPs progressively */
     const uniqueZips = [...new Set(raw.map(d => d.zip).filter(Boolean))];
     for (let i = 0; i < uniqueZips.length; i++) {
-      showLoading(`Geocoding locations (${i + 1} / ${uniqueZips.length})…`);
+      showLoading(`Geocoding locations (${i + 1} / ${uniqueZips.length})...`);
       await geocodeZip(uniqueZips[i]);
       if (i < uniqueZips.length - 1) await sleep(300);
     }
 
-    /* Assign lat/lon with jitter so stacked pins spread out */
     allPrograms = raw
       .map(d => {
         const coords = zipCache[d.zip];
@@ -590,27 +858,28 @@ async function loadAll() {
   document.getElementById('loadingOverlay').style.display = 'none';
 }
 
-/* ─────────────────────────────────────────────────────
-   City filter
-───────────────────────────────────────────────────── */
 function populateCityFilter() {
   const sel = document.getElementById('cityFilter');
-  const cities = [...new Set(
-    allPrograms.map(d => d.city).filter(Boolean).map(c => titleCase(c))
-  )].sort();
+  const cities = [...new Set(allPrograms.map(d => d.city).filter(Boolean).map(c => titleCase(c)))].sort();
   sel.innerHTML = '<option value="">All cities</option>' +
     cities.map(c => `<option value="${c}">${c}</option>`).join('');
 }
 
-/* ─────────────────────────────────────────────────────
-   Filters & sort
-───────────────────────────────────────────────────── */
+function toggleType(type) {
+  if (type === 'roofer') {
+    showRoofers = !showRoofers;
+    document.getElementById('btnRoofers').classList.toggle('active-roofer', showRoofers);
+  } else {
+    showBuilders = !showBuilders;
+    document.getElementById('btnBuilders').classList.toggle('active-builder', showBuilders);
+  }
+  applyFilters();
+}
+
 function applyFilters() {
-  const q            = (document.getElementById('searchInput').value || '').toLowerCase();
-  const cityVal      = (document.getElementById('cityFilter').value || '').toLowerCase();
-  const sortBy       = document.getElementById('sortSelect')?.value || 'priority';
-  const showRoofers   = document.getElementById('chkShowRoofers')?.checked ?? true;
-  const showBuilders  = document.getElementById('chkShowBuilders')?.checked ?? true;
+  const q             = (document.getElementById('searchInput').value || '').toLowerCase();
+  const cityVal       = (document.getElementById('cityFilter').value || '').toLowerCase();
+  const sortBy        = document.getElementById('sortSelect')?.value || 'priority';
   const unlimitedOnly = document.getElementById('chkUnlimited')?.checked;
   const hideContacted = document.getElementById('chkHideContacted')?.checked;
   const respondedOnly = document.getElementById('chkResponded')?.checked;
@@ -633,7 +902,7 @@ function applyFilters() {
   });
 
   let list = [...filtered];
-  if (unlimitedOnly)  list = list.filter(d => d.priority === 'high' && !d.contacted && !d.responded);
+  if (unlimitedOnly)  list = list.filter(d => (d.priority === 'high' || d.type === 'builder') && !d.contacted && !d.responded);
   if (hideContacted)  list = list.filter(d => !d.contacted && !d.responded);
   if (respondedOnly)  list = list.filter(d => d.responded);
 
@@ -645,16 +914,12 @@ function applyFilters() {
   updateStats();
 }
 
-/* ─────────────────────────────────────────────────────
-   Map markers
-───────────────────────────────────────────────────── */
 function renderMarkers(list) {
   markerLayer.clearLayers();
   markers = {};
   list.forEach(d => {
     const icon   = ICONS[getStatus(d)] || ICONS.medium;
-    const marker = L.marker([d.lat, d.lon], { icon })
-      .bindPopup(() => buildPopup(d));
+    const marker = L.marker([d.lat, d.lon], { icon }).bindPopup(() => buildPopup(d));
     markerLayer.addLayer(marker);
     markers[d.id] = marker;
   });
@@ -663,27 +928,24 @@ function renderMarkers(list) {
 function buildPopup(d) {
   const name  = d.name ? titleCase(d.name) : 'Unknown';
   const loc   = [d.city ? titleCase(d.city) : null, d.zip].filter(Boolean).join(', ');
-  const qual  = d.type === 'builder' ? 'Builder' : (d.specialty_qualifier || 'LIMITED');
-  const color = d.type === 'builder' ? '#2563eb' : (qual === 'UNLIMITED' ? '#dc2626' : '#d97706');
-  return `<b>${name}</b><br>${loc}<br><span style="color:${color}">${qual}</span><br><br>
-    <button onclick="openEmail('${d.id}')" style="margin-right:4px;padding:3px 8px;background:#1e293b;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.72rem">Email</button>
-    <button onclick="markContacted('${d.id}')" style="padding:3px 8px;background:#7c3aed;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.72rem">${d.contacted?'Unmark':'Contacted'}</button>`;
+  const label = d.type === 'builder' ? 'Builder' : (d.specialty_qualifier || 'LIMITED');
+  const color = d.type === 'builder' ? '#2563eb' : (label === 'UNLIMITED' ? '#dc2626' : '#d97706');
+  return `<b>${name}</b><br><span style="color:#6b7280">${loc}</span><br><span style="color:${color};font-size:0.72rem;font-weight:600">${label}</span><br><br>
+    <button onclick="openEmail('${d.id}')" style="margin-right:5px;padding:4px 10px;background:#111827;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:0.72rem;font-family:inherit">Email</button>
+    <button onclick="markContacted('${d.id}')" style="padding:4px 10px;background:#7c3aed;color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:0.72rem;font-family:inherit">${d.contacted ? 'Unmark' : 'Contacted'}</button>`;
 }
 
-/* ─────────────────────────────────────────────────────
-   Sidebar list
-───────────────────────────────────────────────────── */
 function renderList(list) {
   if (!list.length) {
     setList('<div class="empty-state">No companies match the current filters.</div>');
     return;
   }
-  const colors = { high: '#dc2626', medium: '#d97706', builder: '#2563eb', contacted: '#7c3aed', responded: '#b45309' };
+  const colors = { high: '#dc2626', medium: '#d97706', builder: '#2563eb', contacted: '#7c3aed', responded: '#92400e' };
   setList(list.map(d => {
-    const status      = getStatus(d);
-    const dotColor    = colors[status] || colors.medium;
-    const displayName = d.name ? titleCase(d.name) : '<em style="color:#94a3b8">Unknown</em>';
-    const meta        = [d.city ? titleCase(d.city) : null, d.zip].filter(Boolean).join(', ');
+    const status   = getStatus(d);
+    const dotColor = colors[status] || colors.medium;
+    const name     = d.name ? titleCase(d.name) : '<em style="color:#d1d5db">Unknown</em>';
+    const meta     = [d.city ? titleCase(d.city) : null, d.zip].filter(Boolean).join(', ');
 
     let badges = d.type === 'builder'
       ? `<span class="badge badge-builder">Builder</span>`
@@ -691,25 +953,25 @@ function renderList(list) {
     if (d.responded) badges += `<span class="badge badge-responded">Responded</span>`;
     else if (d.contacted) badges += `<span class="badge badge-contacted">Contacted</span>`;
 
-    const cardClass = d.responded ? 'dc-card responded' : d.contacted ? 'dc-card contacted' : 'dc-card';
+    const cardClass = d.responded ? 'lead-card responded' : d.contacted ? 'lead-card contacted' : 'lead-card';
     return `<div class="${cardClass}" onclick="flyTo('${d.id}')">
-      <div class="dc-header">
-        <div class="dc-dot" style="background:${dotColor}"></div>
-        <div class="dc-name">${displayName}</div>
+      <div class="lead-header">
+        <div class="lead-dot" style="background:${dotColor}"></div>
+        <div class="lead-name">${name}</div>
       </div>
-      <div class="dc-meta">${meta || '—'}</div>
-      <div class="dc-badges">${badges}</div>
-      <div class="dc-actions" onclick="event.stopPropagation()">
-        <button class="btn-sm btn-email"   onclick="openEmail('${d.id}')">&#9993; Email</button>
+      <div class="lead-meta">${meta || '—'}</div>
+      <div class="lead-badges">${badges}</div>
+      <div class="lead-actions" onclick="event.stopPropagation()">
+        <button class="btn-sm btn-email"   onclick="openEmail('${d.id}')">Email</button>
         ${d.responded
-          ? `<button class="btn-sm btn-unrespond" onclick="unmarkResponded('${d.id}')">&#10007; Unmark Responded</button>`
-          : `<button class="btn-sm btn-respond"   onclick="markResponded('${d.id}')">&#10003; Responded</button>`}
+          ? `<button class="btn-sm btn-unrespond" onclick="unmarkResponded('${d.id}')">Unmark Responded</button>`
+          : `<button class="btn-sm btn-respond"   onclick="markResponded('${d.id}')">Responded</button>`}
         ${d.contacted && !d.responded
           ? `<button class="btn-sm btn-uncontact" onclick="unmarkContacted('${d.id}')">Undo Contacted</button>`
           : !d.responded
           ? `<button class="btn-sm btn-contact"   onclick="markContacted('${d.id}')">Contacted</button>`
           : ''}
-        <button class="btn-sm btn-map" onclick="flyTo('${d.id}')">&#128205; Map</button>
+        <button class="btn-sm btn-map" onclick="flyTo('${d.id}')">View on Map</button>
       </div>
     </div>`;
   }).join(''));
@@ -717,9 +979,6 @@ function renderList(list) {
 
 function setList(html) { document.getElementById('facilityList').innerHTML = html; }
 
-/* ─────────────────────────────────────────────────────
-   Stats
-───────────────────────────────────────────────────── */
 function updateStats() {
   document.getElementById('statRoofers').textContent   = filtered.filter(d => d.type !== 'builder').length;
   document.getElementById('statBuilders').textContent  = filtered.filter(d => d.type === 'builder').length;
@@ -727,9 +986,6 @@ function updateStats() {
   document.getElementById('statResponded').textContent = allPrograms.filter(d => d.responded).length;
 }
 
-/* ─────────────────────────────────────────────────────
-   Contact / respond tracking
-───────────────────────────────────────────────────── */
 function patch(id, changes) {
   [allPrograms, filtered].forEach(arr => {
     const d = arr.find(x => x.id === id);
@@ -743,37 +999,29 @@ function patch(id, changes) {
 function saveContacted() { localStorage.setItem('chim_contacted', JSON.stringify([...contacted])); }
 function saveResponded()  { localStorage.setItem('chim_responded', JSON.stringify([...responded])); }
 
-function markContacted(id) {
-  contacted.add(id); saveContacted();
-  patch(id, { contacted: true });
-}
-function unmarkContacted(id) {
-  contacted.delete(id); saveContacted();
-  patch(id, { contacted: false });
-}
-function markResponded(id) {
-  responded.add(id); saveResponded();
-  contacted.add(id); saveContacted();
-  patch(id, { contacted: true, responded: true });
-}
-function unmarkResponded(id) {
-  responded.delete(id); saveResponded();
-  patch(id, { responded: false });
-}
+function markContacted(id)   { contacted.add(id); saveContacted(); patch(id, { contacted: true }); }
+function unmarkContacted(id) { contacted.delete(id); saveContacted(); patch(id, { contacted: false }); }
+function markResponded(id)   { responded.add(id); saveResponded(); contacted.add(id); saveContacted(); patch(id, { contacted: true, responded: true }); }
+function unmarkResponded(id) { responded.delete(id); saveResponded(); patch(id, { responded: false }); }
 
-/* ─────────────────────────────────────────────────────
-   Map fly-to
-───────────────────────────────────────────────────── */
 function flyTo(id) {
   const d = allPrograms.find(x => x.id === id);
   if (!d) return;
+  if (window.innerWidth < 768) closeSidebarMobile();
   map.flyTo([d.lat, d.lon], 14, { duration: 0.8 });
   setTimeout(() => markers[id]?.openPopup(), 900);
 }
 
-/* ─────────────────────────────────────────────────────
-   Sender strip
-───────────────────────────────────────────────────── */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  const btn = document.querySelector('.mobile-toggle');
+  btn.textContent = document.getElementById('sidebar').classList.contains('open') ? 'Close' : 'View Leads';
+}
+function closeSidebarMobile() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.querySelector('.mobile-toggle').textContent = 'View Leads';
+}
+
 function getSender() {
   return {
     name:    document.getElementById('sName').value.trim()    || 'Your Name',
@@ -782,9 +1030,7 @@ function getSender() {
     email:   document.getElementById('sEmail').value.trim()   || 'your@email.com',
   };
 }
-function saveSender() {
-  localStorage.setItem('chim_sender', JSON.stringify(getSender()));
-}
+function saveSender() { localStorage.setItem('chim_sender', JSON.stringify(getSender())); }
 function loadSender() {
   try {
     const s = JSON.parse(localStorage.getItem('chim_sender') || '{}');
@@ -795,14 +1041,11 @@ function loadSender() {
   } catch {}
 }
 
-/* ─────────────────────────────────────────────────────
-   Send-all queue
-───────────────────────────────────────────────────── */
 function openSendAll() {
   sendQueue = filtered.filter(d => !d.contacted && !d.responded);
   sqIndex   = 0;
   if (!sendQueue.length) {
-    alert('No uncontacted companies in the current view.\n\nTry removing filters or selecting a different city.');
+    alert('No uncontacted companies in the current view. Try adjusting your filters.');
     return;
   }
   loadSqItem();
@@ -813,7 +1056,7 @@ function closeSendAll() { document.getElementById('sendAllModal').style.display 
 function loadSqItem() {
   if (sqIndex >= sendQueue.length) {
     closeSendAll();
-    alert(`Campaign complete! Sent to ${sendQueue.length} companies.`);
+    alert(`Campaign complete. Sent to ${sendQueue.length} companies.`);
     return;
   }
   const d   = sendQueue[sqIndex];
@@ -834,36 +1077,26 @@ function sqAdvance(markSent) {
   loadSqItem();
 }
 function sqSkip()        { sqAdvance(false); }
-function sqCopyAndNext() {
-  copyEmail('sqSubject', 'sqBody', 'sqCopyOk');
-  setTimeout(() => sqAdvance(true), 600);
-}
+function sqCopyAndNext() { copyEmail('sqSubject','sqBody','sqCopyOk'); setTimeout(() => sqAdvance(true), 600); }
 function sqSend(method) {
   const sub  = document.getElementById('sqSubject').value;
   const body = document.getElementById('sqBody').value;
-  if (method === 'gmail') {
-    window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`, '_blank');
-  } else {
-    window.location.href = `mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
-  }
+  if (method === 'gmail') window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`, '_blank');
+  else window.location.href = `mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
   setTimeout(() => sqAdvance(true), 800);
 }
 function sqCopyHtmlAndNext() {
-  const d   = sendQueue[sqIndex];
-  const s   = getSender();
-  const html = buildEmailHtml(d, s);
+  const d    = sendQueue[sqIndex];
+  const html = buildEmailHtml(d, getSender());
   const blob = new Blob([html], { type: 'text/html' });
   navigator.clipboard.write([new ClipboardItem({ 'text/html': blob })]).then(() => {
     const ok = document.getElementById('sqCopyOk');
-    ok.textContent = '✓ Copied with photos!';
+    ok.textContent = 'Copied';
     ok.style.display = 'inline';
-    setTimeout(() => { ok.style.display = 'none'; ok.textContent = '✓ Copied!'; sqAdvance(true); }, 600);
+    setTimeout(() => { ok.style.display = 'none'; sqAdvance(true); }, 600);
   });
 }
 
-/* ─────────────────────────────────────────────────────
-   Email template
-───────────────────────────────────────────────────── */
 function buildEmailBody(d, s) {
   const coName = d.name ? titleCase(d.name) : 'your team';
   const city   = d.city ? titleCase(d.city) : 'the area';
@@ -871,20 +1104,20 @@ function buildEmailBody(d, s) {
   if (d.type === 'builder') {
     return `Hi ${coName} Team,
 
-My name is ${s.name} from ${s.company} — we're a local metalworking shop specializing in custom chimney flashings and architectural metalwork for high-end custom homes throughout the Chicagoland area.
+My name is ${s.name} from ${s.company} — we are a local metalworking shop specializing in custom chimney flashings and architectural metalwork for high-end custom homes throughout the Chicagoland area.
 
 I came across ${coName} and thought there might be a great fit. On a high-end custom home, the details matter — and a well-crafted chimney flashing is the difference between a flawless exterior and a costly callback down the road. We work closely with builders who take quality seriously, fabricating custom flashings that match the level of craftsmanship your clients expect.
 
 What we offer:
-  • Custom chimney flashings fabricated to your exact specs
-  • Premium metals: copper, lead-coated copper, stainless steel, and more
-  • Seamless fit with any roofing material — slate, cedar, tile, and beyond
-  • Built to last on high-end custom homes
-  • Proudly serving the greater Chicagoland area
+  - Custom chimney flashings fabricated to your exact specifications
+  - Premium metals: copper, lead-coated copper, stainless steel, and more
+  - Seamless fit with any roofing material — slate, cedar, tile, and beyond
+  - Built to last on high-end custom homes
+  - Serving the greater Chicagoland area
 
-If you have upcoming projects where quality chimney metalwork matters, I'd love to be a part of your team. Feel free to reply here or give me a call at ${s.phone}.
+If you have upcoming projects where quality chimney metalwork matters, we would love to be a part of your team. Feel free to reply or call ${s.phone}.
 
-Thanks for your time — looking forward to connecting!
+Thank you for your time,
 
 ${s.name}
 ${s.company}
@@ -894,20 +1127,20 @@ ${s.email}`;
 
   return `Hi ${coName} Team,
 
-My name is ${s.name} from ${s.company} — we're a local metalworking shop specializing in custom chimney flashings for high-end residential projects throughout the Chicagoland area.
+My name is ${s.name} from ${s.company} — we are a local metalworking shop specializing in custom chimney flashings for high-end residential projects throughout the Chicagoland area.
 
-I came across ${coName} in ${city} and thought there might be a great fit. When it comes to slate, cedar shake, or any specialty roofing material, a properly fabricated chimney flashing makes all the difference — and we love working with roofers who take craftsmanship seriously.
+I came across ${coName} in ${city} and thought there might be a great fit. When it comes to slate, cedar shake, or any specialty roofing material, a properly fabricated chimney flashing makes all the difference — and we appreciate working with roofers who take craftsmanship seriously.
 
-Here's what we bring to the table:
-  • Custom chimney flashings fabricated to your exact specs
-  • Premium metals: copper, lead-coated copper, stainless, and more
-  • Precision fit for any roof type, including slate and cedar
-  • Fast turnaround to keep your projects on schedule
-  • Proudly serving the greater Chicagoland area
+What we offer:
+  - Custom chimney flashings fabricated to your exact specifications
+  - Premium metals: copper, lead-coated copper, stainless, and more
+  - Precision fit for any roof type, including slate and cedar
+  - Fast turnaround to keep your projects on schedule
+  - Serving the greater Chicagoland area
 
-If you ever have a tricky chimney flashing job or want a reliable local fabricator in your corner, I'd love to connect. Feel free to reply here or give me a call at ${s.phone}.
+If you ever need a reliable local fabricator for a chimney flashing job, we would love to connect. Feel free to reply or call ${s.phone}.
 
-Thanks for your time — looking forward to connecting!
+Thank you for your time,
 
 ${s.name}
 ${s.company}
@@ -916,39 +1149,32 @@ ${s.email}`;
 }
 
 function buildEmailHtml(d, s) {
-  const plain = buildEmailBody(d, s).replace(/\n  • /g, '</li><li>').replace(/\n/g, '<br>');
+  const plain = buildEmailBody(d, s).replace(/\n  - /g, '</li><li>').replace(/\n/g, '<br>');
   return `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;font-size:15px;color:#222;max-width:600px;margin:0 auto;padding:20px"><p>${plain}</p></body></html>`;
 }
 
 function copyHtmlEmail(okId) {
-  const d    = currentEmailFacility;
-  const s    = getSender();
-  const html = buildEmailHtml(d, s);
+  const html = buildEmailHtml(currentEmailFacility, getSender());
   const blob = new Blob([html], { type: 'text/html' });
   navigator.clipboard.write([new ClipboardItem({ 'text/html': blob })]).then(() => {
     const ok = document.getElementById(okId);
-    ok.textContent = '✓ Copied! Paste into Gmail.';
+    ok.textContent = 'Copied — paste into Gmail';
     ok.style.display = 'inline';
-    setTimeout(() => { ok.style.display = 'none'; ok.textContent = '✓ Copied!'; }, 4000);
+    setTimeout(() => { ok.style.display = 'none'; ok.textContent = 'Copied'; }, 4000);
   });
 }
 
-/* ─────────────────────────────────────────────────────
-   Single email modal
-───────────────────────────────────────────────────── */
-let currentEmailFacilityRef = null;
 function openEmail(id) {
   const d = allPrograms.find(x => x.id === id);
   if (!d) return;
   currentEmailFacility = d;
   map.closePopup();
-  const s = getSender();
   const n = d.name ? titleCase(d.name) : 'the company';
-  document.getElementById('emailSubject').value             = `Custom Chimney Flashings for ${n}`;
-  document.getElementById('emailBody').value                = buildEmailBody(d, s);
-  document.getElementById('emailSubtitle').textContent      = `to ${n}`;
-  document.getElementById('copyOk1').style.display          = 'none';
-  document.getElementById('emailModal').style.display       = 'flex';
+  document.getElementById('emailSubject').value        = `Custom Chimney Flashings for ${n}`;
+  document.getElementById('emailBody').value           = buildEmailBody(d, getSender());
+  document.getElementById('emailSubtitle').textContent = `to ${n}`;
+  document.getElementById('copyOk1').style.display     = 'none';
+  document.getElementById('emailModal').style.display  = 'flex';
 }
 function closeEmail() { document.getElementById('emailModal').style.display = 'none'; }
 
@@ -967,57 +1193,33 @@ function openGmail(subId, bodyId) {
   window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(document.getElementById(subId).value)}&body=${encodeURIComponent(document.getElementById(bodyId).value)}`, '_blank');
 }
 
-/* ─────────────────────────────────────────────────────
-   CSV export
-───────────────────────────────────────────────────── */
 function exportCsv() {
-  const headers = ['Name','City','ZIP','County','Specialty','License #','Expires','Status'];
+  const headers = ['Name','City','ZIP','County','Type','Specialty','License #','Expires','Status'];
   const rows = filtered.map(d => [
-    d.name || '',
-    d.city  || '',
-    d.zip   || '',
-    d.county || '',
-    d.specialty_qualifier || '',
-    d.license_number      || '',
-    d.expiration_date     || '',
+    d.name||'', d.city||'', d.zip||'', d.county||'',
+    d.type === 'builder' ? 'Builder' : 'Roofer',
+    d.specialty_qualifier||'', d.license_number||'', d.expiration_date||'',
     d.responded ? 'Responded' : d.contacted ? 'Contacted' : 'Not contacted',
   ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
-  const csv  = [headers.join(','), ...rows].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv' });
-  const a    = document.createElement('a');
-  a.href     = URL.createObjectURL(blob);
-  a.download = 'chimney-leads.csv';
-  a.click();
+  const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'chimney-leads.csv'; a.click();
 }
 
-/* ─────────────────────────────────────────────────────
-   Reset
-───────────────────────────────────────────────────── */
 function resetAll() {
-  if (!confirm('Reset all contacted and responded data? This cannot be undone.')) return;
+  if (!confirm('Reset all contacted and responded tracking? This cannot be undone.')) return;
   contacted.clear(); responded.clear();
-  localStorage.removeItem('chim_contacted');
-  localStorage.removeItem('chim_responded');
-  [allPrograms, filtered].forEach(arr =>
-    arr.forEach(d => { d.contacted = false; d.responded = false; })
-  );
+  localStorage.removeItem('chim_contacted'); localStorage.removeItem('chim_responded');
+  [allPrograms, filtered].forEach(arr => arr.forEach(d => { d.contacted = false; d.responded = false; }));
   applyFilters();
 }
 
-/* ─────────────────────────────────────────────────────
-   Helpers
-───────────────────────────────────────────────────── */
-function titleCase(s) {
-  return (s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
-}
+function titleCase(s) { return (s||'').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); }
 function showLoading(msg) {
   document.getElementById('loadingText').textContent = msg;
   document.getElementById('loadingOverlay').style.display = 'flex';
 }
 
-/* ─────────────────────────────────────────────────────
-   Init
-───────────────────────────────────────────────────── */
 loadSender();
 loadAll();
 </script>
